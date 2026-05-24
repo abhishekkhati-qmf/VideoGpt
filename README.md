@@ -259,13 +259,6 @@ For production behind a custom domain, run behind a reverse proxy (nginx/Caddy) 
 ## Contributing
 
 PRs and issues are welcome. For significant changes, please open an issue first to discuss what you'd like to change.
-
----
-
-## License
-
-MIT — see [LICENSE](LICENSE) for details.
-
 ---
 
 <div align="center">
