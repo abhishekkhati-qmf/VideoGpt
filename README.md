@@ -1,179 +1,275 @@
-# VideoGPT
+<div align="center">
 
-Production-ready Streamlit application to chat with YouTube videos using transcript-grounded AI responses.
+<br/>
 
-## Overview
+```
+██╗   ██╗██╗██████╗ ███████╗ ██████╗  ██████╗ ██████╗ ████████╗
+██║   ██║██║██╔══██╗██╔════╝██╔═══██╗██╔════╝ ██╔══██╗╚══██╔══╝
+██║   ██║██║██║  ██║█████╗  ██║   ██║██║  ███╗██████╔╝   ██║   
+╚██╗ ██╔╝██║██║  ██║██╔══╝  ██║   ██║██║   ██║██╔═══╝    ██║   
+ ╚████╔╝ ██║██████╔╝███████╗╚██████╔╝╚██████╔╝██║        ██║   
+  ╚═══╝  ╚═╝╚═════╝ ╚══════╝ ╚═════╝  ╚═════╝ ╚═╝        ╚═╝   
+```
 
-VideoGPT provides an end-to-end flow:
+**Chat with any YouTube video using AI — grounded in the actual transcript.**
 
-1. User pastes a YouTube URL.
-2. App fetches transcript (with language fallback).
-3. Groq model generates summary and answers.
-4. User chats with the video content in a ChatGPT-style interface.
+[![Live Demo](https://img.shields.io/badge/🚀%20Live%20Demo-videogptabhi.streamlit.app-FF4B4B?style=for-the-badge)](https://videogptabhi.streamlit.app/)
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.x-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io)
+[![Groq](https://img.shields.io/badge/Powered%20by-Groq-F55036?style=for-the-badge)](https://groq.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
+
+<br/>
+
+</div>
+
+---
+
+## What is VideoGPT?
+
+VideoGPT lets you have a real conversation with any YouTube video. Paste a URL, get an instant AI-generated summary, then ask anything — the model answers using only what's actually said in the video, no hallucinations.
+
+> **Try it live → [videogptabhi.streamlit.app](https://videogptabhi.streamlit.app/)**
+
+---
 
 ## Key Features
 
-- Premium light-mode AI SaaS UI with custom CSS.
-- Centered layout (no sidebar).
-- Transcript ingestion with fallback language support (`en`, `en-US`, `en-GB`, `hi`, `hi-IN`).
-- Video summary generation using Groq chat completion.
-- Transcript-grounded chat responses.
-- Session-persistent chat history and token usage tracking.
-- Expandable transcript viewer and extracted timestamp highlights.
-- `.env`-driven configuration (API key/model/temperature hidden from UI).
+- **Transcript-grounded answers** — every response is anchored to what the video actually says
+- **Instant video summary** — generated the moment you paste a URL
+- **ChatGPT-style interface** — persistent session history, smooth chat UX
+- **Multi-language transcript fallback** — tries `en`, `en-US`, `en-GB`, `hi`, `hi-IN` automatically
+- **Timestamp highlights** — key moments extracted and surfaced from the transcript
+- **Expandable transcript viewer** — read the full transcript inline
+- **Session token tracking** — see prompt and completion token usage per message
+- **Clean `.env` configuration** — API keys and model settings never touch the UI
+
+---
+
+## How It Works
+
+```
+YouTube URL
+    │
+    ▼
+┌─────────────────────────┐
+│  URL Validation &       │
+│  Video ID Extraction    │
+└────────────┬────────────┘
+             │
+             ▼
+┌─────────────────────────┐
+│  Transcript Retrieval   │◄── Language fallback (en → hi)
+│  with Timestamp Format  │
+└────────────┬────────────┘
+             │
+             ▼
+┌─────────────────────────┐
+│  Groq LLM               │
+│  Summary Generation     │
+└────────────┬────────────┘
+             │
+             ▼
+┌─────────────────────────┐
+│  Chat Interface         │◄── Transcript + history window
+│  (grounded Q&A)         │    sent with every message
+└─────────────────────────┘
+```
+
+---
 
 ## Project Structure
 
-```text
+```
 VideoGpt/
-├─ app.py
-├─ requirements.txt
-├─ .env
-├─ .gitignore
-├─ README.md
-├─ rag-using-langchain.ipynb
-└─ frontend/
-   ├─ __init__.py
-   ├─ backend_adapter.py
-   ├─ components.py
-   ├─ config.py
-   └─ styles.py
+├── app.py                    # Streamlit entry point, page layout & runtime config
+├── requirements.txt
+├── .env                      # API keys & model config (never commit this)
+├── .gitignore
+├── README.md
+├── rag-using-langchain.ipynb # Experimental RAG notebook
+└── frontend/
+    ├── __init__.py
+    ├── backend_adapter.py    # Core video processing + Groq API integration
+    ├── components.py         # Reusable UI components
+    ├── config.py             # App-level configuration constants
+    └── styles.py             # Custom CSS for the premium light-mode UI
 ```
 
-Notes:
-- Runtime frontend + page styling are currently managed in `app.py`.
-- Core video processing and chat backend integration is in `frontend/backend_adapter.py`.
+---
 
 ## Tech Stack
 
-- Python 3.11+
-- Streamlit
-- Groq Python SDK
-- youtube-transcript-api
-- python-dotenv
+| Layer | Technology |
+|---|---|
+| UI framework | [Streamlit](https://streamlit.io) |
+| LLM provider | [Groq](https://groq.com) (llama-3.3-70b-versatile) |
+| Transcript | [youtube-transcript-api](https://pypi.org/project/youtube-transcript-api/) |
+| Config | [python-dotenv](https://pypi.org/project/python-dotenv/) |
+| Runtime | Python 3.11+ |
 
-## Configuration
+---
 
-Create/update `.env` in the project root.
+## Quickstart
 
-Required:
+### 1. Clone the repo
 
-```env
-GROQ_API_KEY=your_real_groq_api_key
+```bash
+git clone https://github.com/abhishekkhati-qmf/VideoGpt.git
+cd VideoGpt
 ```
 
-Optional:
-
-```env
-VIDEOGPT_MODEL=llama-3.3-70b-versatile
-VIDEOGPT_TEMPERATURE=0.25
-```
-
-Fallback keys supported by the app:
-
-- `VIDEOGPT_API_KEY`
-- `GROQ_API_KEY`
-- `OPENAI_API_KEY`
-
-Resolution order is exactly as listed above.
-
-## Local Development
-
-### 1. Create virtual environment (recommended)
-
-Windows (PowerShell):
+### 2. Create a virtual environment
 
 ```powershell
+# Windows (PowerShell)
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-### 2. Install dependencies
-
-```powershell
-python -m pip install -r requirements.txt
+```bash
+# macOS / Linux
+python -m venv .venv
+source .venv/bin/activate
 ```
 
-### 3. Run app
+### 3. Install dependencies
 
-```powershell
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure your API key
+
+Create a `.env` file in the project root:
+
+```env
+# Required
+GROQ_API_KEY=your_groq_api_key_here
+
+# Optional — defaults shown below
+VIDEOGPT_MODEL=llama-3.3-70b-versatile
+VIDEOGPT_TEMPERATURE=0.25
+```
+
+Get a free Groq API key at [console.groq.com](https://console.groq.com).
+
+The app resolves API keys in this order: `VIDEOGPT_API_KEY` → `GROQ_API_KEY` → `OPENAI_API_KEY`
+
+### 5. Run the app
+
+```bash
 streamlit run app.py
 ```
 
-### 4. Open in browser
+Open [http://localhost:8501](http://localhost:8501) in your browser.
 
-Use the local URL printed in terminal (typically `http://localhost:8501`, or next available port).
+---
 
-## How Processing Works
+## Backend API Contract
 
-1. URL validation and YouTube video ID extraction.
-2. Transcript retrieval from YouTube.
-3. Language fallback attempts for transcript retrieval.
-4. Transcript formatting with timestamps.
-5. Groq summary generation.
-6. Chat prompt construction using transcript + recent conversation window.
+`frontend/backend_adapter.py` is the single integration point between the UI and the LLM backend.
 
-## Backend Module Contract
+### Methods
 
-`frontend/backend_adapter.py` exposes:
+```python
+BackendAdapter.process_video(url: str) -> ProcessResult
+BackendAdapter.chat(message: str, context: ...) -> ChatResult
+BackendAdapter.chat_stream(...)  # Optional — currently returns None
+```
 
-- `BackendAdapter.process_video(...) -> ProcessResult`
-- `BackendAdapter.chat(...) -> ChatResult`
-- `BackendAdapter.chat_stream(...)` (optional, currently returns `None`)
+### Dataclasses
 
-Dataclasses:
+```python
+@dataclass
+class ProcessResult:
+    video_id: str
+    title: str
+    summary: str
+    transcript: str
 
-- `ProcessResult`: `video_id`, `title`, `summary`, `transcript`
-- `ChatResult`: `text`, `prompt_tokens`, `completion_tokens`
+@dataclass
+class ChatResult:
+    text: str
+    prompt_tokens: int
+    completion_tokens: int
+```
 
-## Error Handling Behavior
+---
 
-- Invalid URL -> user-friendly validation message.
-- Missing API key in `.env` -> explicit configuration error.
-- Transcript unavailable -> descriptive processing error.
-- Backend exceptions -> wrapped as `BackendIntegrationError` and shown in UI.
+## Error Handling
+
+| Scenario | Behavior |
+|---|---|
+| Invalid YouTube URL | User-friendly validation message |
+| Missing `GROQ_API_KEY` | Explicit configuration error shown |
+| Transcript unavailable | Descriptive processing error with likely causes |
+| Backend exception | Wrapped as `BackendIntegrationError`, surfaced in UI |
+
+---
 
 ## Troubleshooting
 
-### Transcript not found for a video
+**Transcript not found**
 
-Possible causes:
+Some videos have captions disabled, are region-restricted, or only have captions in unsupported languages. The app automatically tries `en`, `en-US`, `en-GB`, `hi`, and `hi-IN`. If none work, the video cannot be processed.
 
-- Video has captions disabled.
-- Video is region-restricted.
-- Captions are only in unsupported language codes.
+**Module not found errors**
 
-Current fallback includes English and Hindi language variants.
+Make sure you're installing into the same Python interpreter that runs Streamlit:
 
-### Module not found errors
-
-Reinstall in the same Python interpreter used to run Streamlit:
-
-```powershell
+```bash
 python -m pip install -r requirements.txt
 ```
 
-### API failures
+**API failures**
 
-Check:
+- Verify `GROQ_API_KEY` is set correctly in `.env`
+- Confirm the model name is available for your Groq account tier
+- Check [status.groq.com](https://status.groq.com) for provider outages
 
-- `GROQ_API_KEY` is valid in `.env`.
-- Chosen model is available for your Groq account.
-- Network connectivity and provider status.
+---
 
-## Security Notes
+## Deployment
 
-- Never commit real API keys.
-- `.env` is excluded via `.gitignore`.
-- Rotate keys if they are exposed.
+The app is deployed on Streamlit Community Cloud.
 
-## Production Notes
+**Live URL: [https://videogptabhi.streamlit.app/](https://videogptabhi.streamlit.app/)**
 
-- Run behind a reverse proxy for custom domain/TLS.
-- Set environment variables securely at deployment target.
-- Add request logging/monitoring around backend adapter calls.
-- Pin dependency versions in `requirements.txt` for reproducible builds.
+To deploy your own instance:
+
+1. Push your repo to GitHub (ensure `.env` is in `.gitignore`)
+2. Go to [share.streamlit.io](https://share.streamlit.io) and connect your repo
+3. Set `GROQ_API_KEY` (and any optional vars) in the Streamlit secrets manager
+4. Deploy — Streamlit handles the rest
+
+For production behind a custom domain, run behind a reverse proxy (nginx/Caddy) with TLS termination and set environment variables via your hosting platform's secrets manager.
+
+---
+
+## Security
+
+- **Never commit `.env`** — it is excluded via `.gitignore`
+- Set API keys as environment secrets at your deployment target, not in code
+- Rotate any key that has been accidentally exposed
+- Add request logging and rate limiting around `BackendAdapter` calls in production
+
+---
+
+## Contributing
+
+PRs and issues are welcome. For significant changes, please open an issue first to discuss what you'd like to change.
+
+---
 
 ## License
 
-Add your preferred license here (for example: MIT).
+MIT — see [LICENSE](LICENSE) for details.
+
+---
+
+<div align="center">
+
+Built with ❤️ using Streamlit + Groq · [Try the live demo](https://videogptabhi.streamlit.app/)
+
+</div>
